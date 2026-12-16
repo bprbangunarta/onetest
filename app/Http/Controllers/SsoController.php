@@ -23,10 +23,22 @@ class SsoController extends Controller
             return response('Anda tidak memiliki akses ke aplikasi ini.', 403);
         }
 
+        // Periksa state sebelum kode ditukar: pustaka baru memeriksanya sesudah penukaran, sehingga sesi yang
+        // hilang atau tab login ganda hanya terlihat sebagai "grant request is invalid" dari portal.
+        if ($request->has('code') && $request->query('state') !== $request->session()->get('oidc.openid_connect_state')) {
+            // Callback dimuat ulang setelah berhasil masuk: kode sudah terpakai, langsung ke halaman utama.
+            if ($request->session()->has('user')) {
+                return redirect('/');
+            }
+
+            return response('Login gagal: sesi login tidak cocok (state). Buka lagi aplikasi dari portal.', 403);
+        }
+
         $oidc = PortalOidcClient::make();
         try {
             $oidc->authenticate();
         } catch (\Jumbojett\OpenIDConnectClientException $e) {
+            report($e);
             return response('Login gagal: ' . e($e->getMessage()), 403);
         }
         $claims = $oidc->getVerifiedClaims();

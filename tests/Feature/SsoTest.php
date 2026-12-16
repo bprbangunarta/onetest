@@ -31,4 +31,18 @@ class SsoTest extends TestCase
     {
         $this->post('/sso/backchannel-logout', ['logout_token' => 'a.b.c'])->assertStatus(400);
     }
+
+    public function test_state_tidak_cocok_ditolak_sebelum_kode_ditukar(): void
+    {
+        $this->get('/sso/callback?code=abc&state=lain')
+            ->assertForbidden()
+            ->assertSee('state');
+    }
+
+    public function test_callback_dimuat_ulang_setelah_masuk_kembali_ke_beranda(): void
+    {
+        $this->withSession(['user' => ['sub' => 'x']])
+            ->get('/sso/callback?code=abc&state=lama')
+            ->assertRedirect('/');
+    }
 }
