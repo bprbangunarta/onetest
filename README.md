@@ -21,3 +21,5 @@ php artisan serve --host=localhost --port=8000
 ```
 
 Buka lewat `localhost`, bukan `127.0.0.1`, agar Redirect URI sama persis.
+
+Untuk memasang SSO di proyek lain: [docs/integrasi-sso.md](docs/integrasi-sso.md).
