@@ -9,7 +9,9 @@ Route::get('/sso/callback', [SsoController::class, 'callback'])->name('sso.callb
 Route::post('/sso/backchannel-logout', [SsoController::class, 'backchannel']);
 
 Route::middleware(RequireSso::class)->group(function () {
-    Route::get('/', fn () => view('dashboard', ['user' => session('user')]));
+    foreach (['/' => 'dashboard', '/transaksi' => 'transaksi', '/akun' => 'akun', '/laporan' => 'laporan', '/profil' => 'profil'] as $path => $page) {
+        Route::get($path, fn () => view("panel.$page", ['user' => session('user')]))->name($page);
+    }
 });
 
 // Keluar hanya dari aplikasi ini; sesi portal tetap ada.

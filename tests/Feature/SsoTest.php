@@ -45,4 +45,9 @@ class SsoTest extends TestCase
             ->get('/sso/callback?code=abc&state=lama')
             ->assertRedirect('/');
     }
+
+    public function test_keluar_mengakhiri_sesi_aplikasi(): void
+    {
+        $this->withSession(['user' => ['sub' => 'x']])->post('/logout')->assertOk()->assertSessionMissing('user');
+    }
 }

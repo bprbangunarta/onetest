@@ -37,6 +37,7 @@ Salin dari proyek `onetest`, dengan jalur yang sama:
 - `app/Http/Middleware/AllowPortalFrame.php`
 - `app/Http/Middleware/RequireSso.php`
 - `tests/Feature/SsoTest.php`
+- `resources/views/keluar.blade.php` (halaman setelah keluar)
 
 `config/services.php`:
 
@@ -69,9 +70,16 @@ Route::post('/sso/backchannel-logout', [SsoController::class, 'backchannel']);
 Route::middleware(RequireSso::class)->group(function () {
     Route::get('/', fn () => view('dashboard', ['user' => session('user')]));
 });
+
+Route::post('/logout', function () {
+    session()->invalidate();
+    session()->regenerateToken();
+
+    return view('keluar');
+})->name('logout');
 ```
 
-`session('user')` berisi `sub`, `name`, `username`, `email`, `roles`, `sid`. Kalau aplikasi punya tabel pengguna, simpan `sub` di sana sebagai kunci. Jangan menautkan lewat email.
+`dashboard` adalah view buatan Anda sendiri. `session('user')` berisi `sub`, `name`, `username`, `email`, `roles`, `sid`. Kalau aplikasi punya tabel pengguna, simpan `sub` di sana sebagai kunci. Jangan menautkan lewat email.
 
 ## 3. Isi `.env`
 
